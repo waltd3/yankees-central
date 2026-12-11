@@ -1,0 +1,9 @@
+old-site
+node_modules
+dist
+.wrangler
+.dev.vars
+.cloudflare
+.env*
+.DS_Store
+*.log

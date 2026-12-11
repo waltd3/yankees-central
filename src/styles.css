@@ -1,0 +1,154 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource/barlow-condensed/500.css";
+@import "@fontsource/barlow-condensed/600.css";
+@import "@fontsource/barlow-condensed/700.css";
+@import "@fontsource-variable/source-sans-3";
+
+/* Look: a ballpark program. Cream paper, midnight navy ink, condensed
+   headlines, thin rules, small corners. No gradients or glass. */
+
+@theme {
+  /* Brand colors (used directly as bg-navy, text-steel, ...). */
+  --color-navy: #0c2340;
+  --color-navy-2: #16325a;
+  --color-slate: #3d4a5c;
+  --color-steel: #1f4e8c;
+  --color-steel-dark: #173d6e;
+  --color-sky: #b9d1ec;
+  --color-mist: #e9e4d8;
+  --color-paper: #f4f0e6;
+  --color-ink: #1d2330;
+  --color-sold: #a8322d;
+  --color-pending: #94600a;
+  --color-ok: #2f6b3a;
+  --color-stitch: #c8102e;
+
+  --font-display: "Barlow Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
+}
+
+@theme inline {
+  --font-sans: "Source Sans 3 Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-display);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+:root {
+  --background: #f8f6f1;
+  --foreground: #1d2330;
+  --card: #ffffff;
+  --card-foreground: #1d2330;
+  --popover: #ffffff;
+  --popover-foreground: #1d2330;
+  --primary: #0c2340;
+  --primary-foreground: #ffffff;
+  --secondary: #ece7db;
+  --secondary-foreground: #0c2340;
+  --muted: #efebe1;
+  --muted-foreground: #5c6370;
+  --accent: #e7edf5;
+  --accent-foreground: #0c2340;
+  --destructive: #a8322d;
+  --border: #ddd6c6;
+  --input: #cdc5b2;
+  --ring: #1f4e8c;
+  --radius: 0.375rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1d2330;
+  --sidebar-primary: #0c2340;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #efebe1;
+  --sidebar-accent-foreground: #0c2340;
+  --sidebar-border: #ddd6c6;
+  --sidebar-ring: #1f4e8c;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-size: 1.0625rem;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    color: var(--color-navy);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: 0.005em;
+  }
+  a { color: var(--color-steel); text-underline-offset: 3px; }
+  a:hover { color: var(--color-navy); }
+  button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
+}
+
+@utility pinstripe {
+  background-color: var(--color-navy);
+  background-image: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.055) 0 1px, transparent 1px 18px);
+}
+
+/* Small uppercase label above a heading ("FRIDAY, APRIL 2 · 1:05 PM"). */
+@utility eyebrow {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-steel);
+}
+
+.yc-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235c6370' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+  background-size: 16px;
+}
+
+/* Content written in the admin (about text, FAQ answers, blog posts). */
+.prose-yc { line-height: 1.65; }
+.prose-yc > * + * { margin-top: 0.9em; }
+.prose-yc h2 { font-size: 1.6rem; margin-top: 1.4em; }
+.prose-yc h3 { font-size: 1.3rem; margin-top: 1.2em; }
+.prose-yc a { text-decoration: underline; }
+.prose-yc ul { list-style: none; padding-left: 0; }
+.prose-yc ul li { padding-left: 1.6em; position: relative; margin-top: 0.4em; }
+.prose-yc ul li::before { content: ""; position: absolute; left: 0.1em; top: 0.35em; width: 13px; height: 13px; background: url(/images/baseballbullet.jpg) center / contain no-repeat; }
+.prose-yc ol { list-style: decimal; padding-left: 1.6em; }
+.prose-yc blockquote { border-left: 3px solid var(--color-stitch); padding-left: 1em; font-style: italic; color: var(--muted-foreground); }
+.prose-yc img { max-width: 100%; height: auto; border-radius: 4px; }
+.prose-yc iframe { max-width: 100%; }
