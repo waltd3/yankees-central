@@ -3,13 +3,13 @@ import * as entrypoint from "./worker/index.ts" with { type: "cf-worker" };
 
 // The D1 database's id, printed by `npx cf d1 create yankees-central` (see
 // README). scripts/deploy.mjs reads it from here to apply migrations.
-export const DATABASE_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+export const DATABASE_ID = "7e257d97-d0f7-4cfd-bf4d-fb6f968c995b";
 
 // Cloudflare Access (protects /admin): your Zero Trust team domain, e.g.
 // "yourteam.cloudflareaccess.com", and the Application Audience (AUD) tag of
 // the Access application. Neither is secret.
-const ACCESS_TEAM_DOMAIN = "";
-const ACCESS_AUD = "";
+const ACCESS_TEAM_DOMAIN = "fragrant-sky-ef7a.cloudflareaccess.com";
+const ACCESS_AUD = "f97d0513e8408f07f03c505dfdd4a85211890703b6a50fd4c5d9e4fde3ca19a1";
 
 export default defineConfig({
   worker: {
@@ -21,8 +21,10 @@ export default defineConfig({
       notFoundHandling: "single-page-application",
       runWorkerFirst: ["/api/*", "/media/*"],
     },
-    // Uncomment once yankeescentral.com is a zone in this Cloudflare account.
-    // domains: ["yankeescentral.com", "www.yankeescentral.com"],
+    // The Access application protects yankeescentral.com/admin and /api/admin,
+    // so the admin works only on this hostname. (www is best handled with a
+    // redirect rule to the bare domain.)
+    domains: ["yankeescentral.com"],
     env: {
       DB: bindings.d1({ id: DATABASE_ID, name: "yankees-central" }),
       MEDIA: bindings.r2({ name: "yankees-central-media" }),

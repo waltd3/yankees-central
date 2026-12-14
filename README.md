@@ -63,8 +63,15 @@ deployed.
    ```
 
    Paste the database id it prints into `DATABASE_ID` in `cloudflare.config.ts`.
-   The R2 bucket for photos (`yankees-central-media`) is created on the first
-   deploy. If it isn't, create it with `npx cf r2 buckets create yankees-central-media`.
+
+   Then create the R2 bucket for uploaded photos (the deploy does not create it):
+
+   ```bash
+   npx cf r2 buckets create --name yankees-central-media
+   ```
+
+   The first deploy also asks for a workers.dev subdomain. It applies to the
+   whole Cloudflare account, so pick a general name (not "yankees").
 
 2. **First deploy** (creates the Worker, runs both migrations, uploads the site):
 

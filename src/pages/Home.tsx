@@ -1,5 +1,6 @@
 import { Link } from "react-router";
-import { ArrowRight } from "lucide-react";
+import { Armchair, ArrowRight, Eye, Umbrella } from "lucide-react";
+import { BallparkMap } from "@/components/BallparkMap";
 import type { GameWithSeat, PostSummary, Video } from "@shared/schema";
 import { formatDate } from "@shared/dates";
 import { useApi, useSite } from "@/lib/api";
@@ -8,6 +9,12 @@ import { YouTube } from "@/components/YouTube";
 import { ButtonLink, SectionTitle } from "@/components/ui";
 
 type HomeData = { games: GameWithSeat[]; featuredVideo: Video | null; latestPost: PostSummary | null };
+
+const FACTS = [
+  { icon: Eye, title: "The whole field in view", text: "Straight down the line from home plate, so you see every pitch and every play." },
+  { icon: Umbrella, title: "Under the overhang", text: "Covered from the rain and the afternoon sun." },
+  { icon: Armchair, title: "On the aisle, side by side", text: "Two seats together, easy to get to and from." },
+];
 
 const MORE = [
   { to: "/stadium", title: "Stadium FAQ", text: "Parking, getting in, Monument Park and where to eat." },
@@ -51,6 +58,30 @@ export default function Home() {
             The view from our seats
           </figcaption>
         </figure>
+      </section>
+
+      <section className="grid items-center gap-8 rounded-lg border bg-white p-6 sm:p-8 md:grid-cols-[1fr_1.1fr]">
+        <BallparkMap section={seat?.section ?? "420B"} row={seat?.row ?? "9"} className="mx-auto w-full max-w-sm" />
+        <div>
+          <p className="eyebrow">Where we sit</p>
+          <h2 className="mt-1 text-4xl">Right behind home plate.</h2>
+          <ul className="mt-5 space-y-4">
+            {FACTS.map((f) => (
+              <li key={f.title} className="flex gap-3">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-navy">
+                  <f.icon className="size-[1.1rem]" />
+                </span>
+                <div>
+                  <p className="font-semibold text-navy">{f.title}</p>
+                  <p className="text-muted-foreground">{f.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <Link to="/tickets" className="mt-5 inline-flex items-center gap-1 font-semibold no-underline">
+            See the photos from our seats <ArrowRight className="size-4" />
+          </Link>
+        </div>
       </section>
 
       <section className="grid gap-10 lg:grid-cols-[1.15fr_1fr]">
