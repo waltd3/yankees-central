@@ -82,6 +82,7 @@ export function VideosAdmin() {
           { name: "title", label: "Title", type: "text", required: true },
           { name: "description", label: "Description (optional)", type: "textarea" },
           { name: "category_id", label: "Category", type: "select", ref: { resource: "video_categories", labelField: "name" } },
+          { name: "vertical", label: "Vertical video (a YouTube Short)", type: "bool" },
           { name: "featured", label: "Show on the home page", type: "bool" },
         ]}
         columns={[

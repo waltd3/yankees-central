@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import type { AppEnv } from "../env";
 import { all, first, getSettings, excerpt } from "../db";
-import { contactSchema, type Faq, type GameWithSeat, type Link, type Post, type PostSummary, type Quote, type QuotePerson, type SeatPhoto, type Video, type VideoCategory, type Seat } from "../../shared/schema";
+import { contactSchema, type Faq, type GameWithSeat, type Link, type Post, type PostSummary, type Quote, type QuotePerson, type SeatPhoto, type Video, type VideoCategory, type Seat, type SiteInfo } from "../../shared/schema";
 import { isValidYmd, todayInNewYork } from "../../shared/dates";
 import { payPalLink } from "../../shared/paypal";
 
@@ -12,7 +12,13 @@ export const publicRoutes = new Hono<AppEnv>();
 
 publicRoutes.get("/site", async (c) => {
   c.header("Cache-Control", "public, max-age=60");
-  return c.json(await getSettings(c.env.DB, true));
+  const settings = await getSettings(c.env.DB, true);
+  // The setting is only a YouTube id; the Videos list knows whether it's a vertical Short.
+  const seatVideo = settings.seat_view_video_id
+    ? await first<{ vertical: boolean }>(c.env.DB, "SELECT vertical FROM videos WHERE youtube_id = ? ORDER BY vertical DESC LIMIT 1", settings.seat_view_video_id)
+    : null;
+  const site: SiteInfo = { ...settings, seat_view_video_vertical: seatVideo?.vertical ?? false };
+  return c.json(site);
 });
 
 publicRoutes.get("/home", async (c) => {

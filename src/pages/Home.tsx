@@ -48,7 +48,7 @@ export default function Home() {
         </div>
         <figure className="relative">
           <img
-            src="/images/seats/seat-5.jpg"
+            src="/images/seats/seat-1.jpg"
             alt="The field from our seats at Yankee Stadium"
             className="aspect-[4/3] w-full rounded-lg border object-cover"
             width={1600}
@@ -93,7 +93,7 @@ export default function Home() {
           {videoId && (
             <div>
               <SectionTitle>{data?.featuredVideo?.title ?? "Featured video"}</SectionTitle>
-              <YouTube id={videoId} title={data?.featuredVideo?.title ?? "Featured video"} />
+              <YouTube id={videoId} title={data?.featuredVideo?.title ?? "Featured video"} vertical={data?.featuredVideo?.vertical} />
             </div>
           )}
           {data?.latestPost && (

@@ -1,6 +1,7 @@
-export function YouTube({ id, title }: { id: string; title: string }) {
+/** `vertical` is for YouTube Shorts, which are 9:16 instead of 16:9. */
+export function YouTube({ id, title, vertical }: { id: string; title: string; vertical?: boolean }) {
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black shadow">
+    <div className={`relative w-full overflow-hidden rounded-lg bg-black shadow ${vertical ? "mx-auto aspect-[9/16] max-w-xs" : "aspect-video"}`}>
       <iframe
         className="absolute inset-0 h-full w-full"
         src={`https://www.youtube-nocookie.com/embed/${id}?rel=0`}

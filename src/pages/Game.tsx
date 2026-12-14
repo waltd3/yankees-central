@@ -53,7 +53,7 @@ export default function Game() {
                     <PhotoGallery photos={photos} />
                   </div>
                 )}
-                {site?.seat_view_video_id && <YouTube id={site.seat_view_video_id} title="The view from our seats" />}
+                {site?.seat_view_video_id && <YouTube id={site.seat_view_video_id} title="The view from our seats" vertical={site.seat_view_video_vertical} />}
               </div>
 
               <div className="order-first space-y-6 lg:order-none">

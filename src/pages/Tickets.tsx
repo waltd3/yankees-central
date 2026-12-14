@@ -51,7 +51,7 @@ export default function Tickets() {
             <section>
               <SectionTitle>See the view before you buy</SectionTitle>
               <p className="mb-3 text-muted-foreground">What broker lets you do that?</p>
-              <YouTube id={site.seat_view_video_id} title="The view from our seats" />
+              <YouTube id={site.seat_view_video_id} title="The view from our seats" vertical={site.seat_view_video_vertical} />
             </section>
           )}
         </div>

@@ -117,6 +117,7 @@ export const RESOURCES = {
       description: text(2000).default(""),
       category_id: z.number().int().positive().nullable().default(null),
       featured: z.boolean().default(false),
+      vertical: z.boolean().default(false),
       sort: z.number().int().default(0),
     }),
   },
@@ -166,7 +167,7 @@ export const RESOURCES = {
 } as const;
 
 export type ResourceName = keyof typeof RESOURCES;
-export const BOOL_COLUMNS = new Set(["featured", "read"]);
+export const BOOL_COLUMNS = new Set(["featured", "vertical", "read"]);
 
 /** Settings dad can edit, with which ones are shown on the public site. */
 export const SETTINGS = [
@@ -188,6 +189,8 @@ export const SETTINGS = [
 
 export type SettingKey = (typeof SETTINGS)[number]["key"];
 export type Settings = Partial<Record<SettingKey, string>>;
+/** Public settings plus what the site works out from them. */
+export type SiteInfo = Settings & { seat_view_video_vertical?: boolean };
 
 export const contactSchema = z.object({
   name: text(100).min(1, "Please enter your name"),
@@ -212,7 +215,7 @@ export type Link = { id: number; title: string; url: string; description: string
 export type QuotePerson = { id: number; name: string; description: string; sort: number };
 export type Quote = { id: number; person_id: number; text: string; note: string; sort: number };
 export type VideoCategory = { id: number; name: string; sort: number };
-export type Video = { id: number; title: string; youtube_id: string; description: string; category_id: number | null; featured: boolean; sort: number };
+export type Video = { id: number; title: string; youtube_id: string; description: string; category_id: number | null; featured: boolean; vertical: boolean; sort: number };
 export type Faq = { id: number; question: string; answer: string; sort: number };
 export type Post = { id: number; title: string; slug: string; body: string; published_at: string; status: "published" | "draft" };
 export type PostSummary = Omit<Post, "body"> & { excerpt: string };

@@ -34,7 +34,7 @@ export default function Videos() {
             {data!.videos.length === 0 && <p className="text-muted-foreground">No videos here yet.</p>}
             {data!.videos.map((v) => (
               <article key={v.id}>
-                <YouTube id={v.youtube_id} title={v.title} />
+                <YouTube id={v.youtube_id} title={v.title} vertical={v.vertical} />
                 <h2 className="mt-3 text-2xl">{v.title}</h2>
                 {v.description && <p className="mt-1 text-muted-foreground">{v.description}</p>}
               </article>

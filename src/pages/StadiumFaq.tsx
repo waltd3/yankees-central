@@ -30,7 +30,7 @@ export default function StadiumFaq() {
           )}
         </div>
         <figure>
-          <img src="/images/stadium.jpg" alt="Yankee Stadium from our seats" className="w-full rounded-lg border" loading="lazy" />
+          <img src="/images/stadium.jpg" alt="Yankee Stadium from our seats" className="w-full rounded-lg border" loading="lazy" width={1000} height={1333} />
           <figcaption className="mt-2 text-sm text-muted-foreground">Yankee Stadium, from our seats.</figcaption>
         </figure>
       </div>

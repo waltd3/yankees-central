@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import type { Settings } from "@shared/schema";
+import type { SiteInfo } from "@shared/schema";
 
 export class ApiError extends Error {
   constructor(message: string, readonly status: number) {
@@ -25,7 +25,7 @@ export function useApi<T>(path: string | null) {
 }
 
 export function useSite() {
-  return useApi<Settings>("/site");
+  return useApi<SiteInfo>("/site");
 }
 
 export function money(n: number): string {
