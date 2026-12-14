@@ -5,7 +5,7 @@ import { ButtonLink, Card, Loading } from "@/components/ui";
 import { GameList } from "@/components/GameList";
 import { AdminTitle } from "./AdminLayout";
 
-type Summary = { counts: Record<string, number>; unreadMessages: number; nextGames: GameWithSeat[] };
+type Summary = { counts: Record<string, number>; unreadMessages: number; subscribers: number; nextGames: GameWithSeat[] };
 
 export default function Dashboard() {
   const { data, isLoading } = useApi<Summary>("/admin/summary");
@@ -14,11 +14,12 @@ export default function Dashboard() {
   return (
     <>
       <AdminTitle sub="What's happening on the site.">Welcome back!</AdminTitle>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <Stat label="Games for sale" value={c.available ?? 0} to="/admin/games" />
         <Stat label="On hold" value={c.pending ?? 0} to="/admin/games" />
         <Stat label="Sold (coming up)" value={c.sold ?? 0} to="/admin/games" />
         <Stat label="New messages" value={data.unreadMessages} to="/admin/messages" highlight={data.unreadMessages > 0} />
+        <Stat label="On the email list" value={data.subscribers} to="/admin/email-list" />
       </div>
       <div className="mt-8 grid gap-8 lg:grid-cols-2">
         <div>

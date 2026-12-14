@@ -11,9 +11,9 @@ import Game from "./pages/Game";
 import ThankYou from "./pages/ThankYou";
 import Videos from "./pages/Videos";
 import Quotes from "./pages/Quotes";
-import Links from "./pages/Links";
 import StadiumFaq from "./pages/StadiumFaq";
 import About from "./pages/About";
+import Seats from "./pages/Seats";
 import { BlogList, BlogPost } from "./pages/Blog";
 
 // The admin is only loaded by people who open /admin.
@@ -47,11 +47,12 @@ createRoot(document.getElementById("root")!).render(
             <Route path="videos" element={<Videos />} />
             <Route path="videos/category/:id" element={<Videos />} />
             <Route path="quotes" element={<Quotes />} />
-            <Route path="links" element={<Links />} />
-            <Route path="about/other-sites" element={<Navigate to="/links" replace />} />
+            <Route path="seats" element={<Seats />} />
+            <Route path="links" element={<Navigate to="/about#press" replace />} />
+            <Route path="about/other-sites" element={<Navigate to="/about#press" replace />} />
             <Route path="stadium" element={<StadiumFaq />} />
             <Route path="about" element={<About />} />
-            <Route path="about/contact-us" element={<Navigate to="/about" replace />} />
+            <Route path="about/contact-us" element={<Navigate to="/about#contact" replace />} />
             <Route path="blog" element={<BlogList />} />
             <Route path="blog/:slug" element={<BlogPost />} />
             <Route path="*" element={<NotFound />} />

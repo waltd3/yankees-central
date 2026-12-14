@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { formatDate } from "@shared/dates";
-import { SETTINGS, type Field, type Message, type Seat, type Settings as SettingsT } from "@shared/schema";
+import { SETTINGS, type Field, type Message, type Seat, type Settings as SettingsT, type Subscriber } from "@shared/schema";
 import { api, useApi } from "@/lib/api";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button, Card, cx, ErrorNote, Loading, Select, Label } from "@/components/ui";
@@ -151,7 +151,7 @@ export function QuotesAdmin() {
 export function LinksAdmin() {
   return (
     <>
-      <AdminTitle sub="Sites and articles you want to share. Shown on the Links page.">Links</AdminTitle>
+      <AdminTitle sub="Press about us and other sites worth sharing. Shown under “In the press” on the About page.">Links</AdminTitle>
       <ResourceEditor
         resource="links"
         noun="link"
@@ -173,7 +173,7 @@ export function LinksAdmin() {
 export function FaqAdmin() {
   return (
     <>
-      <AdminTitle sub="Questions and answers on the Stadium FAQ page.">Stadium FAQ</AdminTitle>
+      <AdminTitle sub="Questions and answers on the Stadium guide page.">Stadium guide</AdminTitle>
       <ResourceEditor
         resource="faqs"
         noun="question"
@@ -245,6 +245,46 @@ export function MessagesAdmin() {
           </Card>
         ))}
       </div>
+    </>
+  );
+}
+
+export function SubscribersAdmin() {
+  const { data, isLoading, error } = useRows<Subscriber>("subscribers");
+  const m = useRowMutations("subscribers");
+  const [copied, setCopied] = useState(false);
+  if (isLoading) return <Loading />;
+  if (error) return <ErrorNote error={error} />;
+  const emails = data!.map((s) => s.email);
+  async function copyAll() {
+    await navigator.clipboard.writeText(emails.join(", "));
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
+  return (
+    <>
+      <AdminTitle sub="People who asked to hear when the season's games are up. Copy the list into the BCC line of one email.">Email list</AdminTitle>
+      {emails.length === 0 ? (
+        <p className="rounded-lg bg-white px-5 py-8 text-center text-muted-foreground">Nobody yet. The sign-up box shows on the home and ticket pages whenever no games are listed.</p>
+      ) : (
+        <>
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            <Button onClick={copyAll}>Copy all {emails.length} emails</Button>
+            {copied && <span className="text-ok" role="status">Copied. Paste them into BCC.</span>}
+          </div>
+          <ul className="divide-y rounded-lg border bg-white">
+            {data!.map((s) => (
+              <li key={s.id} className="flex items-center justify-between gap-4 px-4 py-3">
+                <div>
+                  <a href={`mailto:${s.email}`} className="font-semibold">{s.email}</a>
+                  <p className="text-sm text-muted-foreground">Signed up {formatDate(s.created_at.slice(0, 10), "MMM D, YYYY")}</p>
+                </div>
+                <Button size="sm" variant="danger" onClick={() => window.confirm(`Remove ${s.email} from the list?`) && m.remove.mutate(s.id)}>Remove</Button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </>
   );
 }

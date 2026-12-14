@@ -7,31 +7,32 @@ export default function StadiumFaq() {
   const { data, isLoading, error } = useApi<Faq[]>("/faqs");
   return (
     <>
-      <PageTitle eyebrow="The insider's guide" sub="The questions nobody thinks to ask until they're standing outside Gate 6.">
-        Stadium FAQ
-      </PageTitle>
-      <div className="grid gap-10 lg:grid-cols-[1.5fr_1fr]">
+      <PageTitle sub="What we've learned from going to about 25 games a year.">Stadium guide</PageTitle>
+      <div className="grid gap-12 lg:grid-cols-[1.5fr_1fr]">
         <div>
           {isLoading ? (
             <Loading />
           ) : error ? (
             <ErrorNote error={error} />
           ) : (
-            <Accordion type="multiple" defaultValue={data!.slice(0, 1).map((f) => String(f.id))} className="rounded-lg border bg-white">
+            <Accordion type="multiple" defaultValue={data!.slice(0, 1).map((f) => String(f.id))} className="border-y border-navy/30">
               {data!.map((f) => (
-                <AccordionItem key={f.id} value={String(f.id)} className="px-5">
-                  <AccordionTrigger className="py-4 font-display text-xl font-semibold text-navy hover:no-underline">{f.question}</AccordionTrigger>
-                  <AccordionContent className="pb-5 text-base">
+                <AccordionItem key={f.id} value={String(f.id)}>
+                  <AccordionTrigger className="py-4 font-serif text-xl font-bold text-navy hover:no-underline">{f.question}</AccordionTrigger>
+                  <AccordionContent className="pb-6 text-base">
                     <Html html={f.answer} />
                   </AccordionContent>
                 </AccordionItem>
               ))}
             </Accordion>
           )}
+          <p className="mt-4 text-sm text-muted-foreground">
+            Times, prices and rules last checked in December 2026. The Yankees change them now and then, so check yankees.com before you go.
+          </p>
         </div>
-        <figure>
-          <img src="/images/stadium.jpg" alt="Yankee Stadium from our seats" className="w-full rounded-lg border" loading="lazy" width={1000} height={1333} />
-          <figcaption className="mt-2 text-sm text-muted-foreground">Yankee Stadium, from our seats.</figcaption>
+        <figure className="self-start">
+          <img src="/images/stadium.jpg" alt="Yankee Stadium from our seats" className="w-full rounded-sm border-4 border-white shadow-[0_0_0_1px_var(--color-border)]" loading="lazy" width={1000} height={1333} />
+          <figcaption className="mt-2 text-sm text-muted-foreground italic">Yankee Stadium, from our seats.</figcaption>
         </figure>
       </div>
     </>

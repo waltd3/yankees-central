@@ -12,7 +12,7 @@ export function BlogList() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageTitle sub="A lifelong fan's take on the Yankees.">Blog</PageTitle>
+      <PageTitle sub="Walter's take on the Yankees, written as it happened.">Blog</PageTitle>
       {isLoading ? (
         <Loading />
       ) : error ? (

@@ -3,11 +3,12 @@ import { ChevronRight } from "lucide-react";
 import type { GameWithSeat } from "@shared/schema";
 import { formatDate, formatTime } from "@shared/dates";
 import { teamName } from "@shared/teams";
-import { money } from "@/lib/api";
+import { money, useSite } from "@/lib/api";
 import { StatusBadge } from "./ui";
 
 /** Games as ticket stubs: date on the left, opponent, price on the right. */
 export function GameList({ games, empty }: { games: GameWithSeat[]; empty?: string }) {
+  const included = useSite().data?.included_line;
   if (!games.length)
     return <p className="rounded-lg border border-dashed bg-white px-4 py-6 text-center text-muted-foreground">{empty ?? "No games listed right now. Check back soon!"}</p>;
   return (
@@ -29,6 +30,8 @@ export function GameList({ games, empty }: { games: GameWithSeat[]; empty?: stri
                 <div className="text-sm text-muted-foreground">
                   {formatTime(g.time)} · Sec {g.section}, Row {g.row}
                 </div>
+                {g.status === "available" && included && <div className="text-sm font-semibold text-ok">{included}</div>}
+                {g.notes && <div className="text-sm text-navy italic">{g.notes}</div>}
               </div>
               <div className="text-right">
                 {g.status === "available" ? (

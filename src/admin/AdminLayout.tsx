@@ -10,6 +10,7 @@ import {
   Inbox,
   Link2,
   LogOut,
+  Mail,
   Megaphone,
   Menu,
   MessageSquareQuote,
@@ -26,11 +27,12 @@ const NAV = [
   { to: "/admin/craigslist", label: "Craigslist ads", icon: Megaphone },
   { to: "/admin/seats", label: "Seats & photos", icon: Armchair },
   { to: "/admin/messages", label: "Messages", icon: Inbox },
+  { to: "/admin/email-list", label: "Email list", icon: Mail },
   { to: "/admin/blog", label: "Blog", icon: FileText },
   { to: "/admin/videos", label: "Videos", icon: Clapperboard },
   { to: "/admin/quotes", label: "Quotes", icon: MessageSquareQuote },
   { to: "/admin/links", label: "Links", icon: Link2 },
-  { to: "/admin/faq", label: "Stadium FAQ", icon: CircleHelp },
+  { to: "/admin/faq", label: "Stadium guide", icon: CircleHelp },
   { to: "/admin/settings", label: "Settings & text", icon: Settings },
 ];
 

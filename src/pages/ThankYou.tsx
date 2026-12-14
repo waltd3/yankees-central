@@ -6,7 +6,7 @@ export default function ThankYou() {
   const site = useSite().data;
   return (
     <div className="mx-auto max-w-2xl">
-      <PageTitle eyebrow="Payment received" sub="Your payment went through. Enjoy the game!">Thank you!</PageTitle>
+      <PageTitle sub="Your payment went through. Enjoy the game!">Thank you!</PageTitle>
       <Card className="border-t-4 border-t-navy">
         <h2 className="mb-3 text-2xl">What happens next</h2>
         {site?.delivery_html ? (

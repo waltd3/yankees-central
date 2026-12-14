@@ -38,13 +38,14 @@ adminRoutes.get("/me", (c) => c.json({ email: c.get("adminEmail") }));
 
 adminRoutes.get("/summary", async (c) => {
   const today = todayInNewYork();
-  const [games, unread] = await Promise.all([
+  const [games, unread, subscribers] = await Promise.all([
     all<{ status: string; n: number }>(c.env.DB, "SELECT status, COUNT(*) AS n FROM games WHERE date >= ? GROUP BY status", today),
     first<{ n: number }>(c.env.DB, "SELECT COUNT(*) AS n FROM messages WHERE read = 0"),
+    first<{ n: number }>(c.env.DB, "SELECT COUNT(*) AS n FROM subscribers"),
   ]);
   const counts = Object.fromEntries(games.map((g) => [g.status, g.n]));
   const next = await all<GameWithSeat>(c.env.DB, "SELECT g.*, s.section, s.row, s.seat_numbers FROM games g JOIN seats s ON s.id = g.seat_id WHERE g.date >= ? AND g.status != 'hidden' ORDER BY g.date, g.time LIMIT 5", today);
-  return c.json({ counts, unreadMessages: unread?.n ?? 0, nextGames: next });
+  return c.json({ counts, unreadMessages: unread?.n ?? 0, subscribers: subscribers?.n ?? 0, nextGames: next });
 });
 
 // ---- Generic list / add / edit / delete for every resource ----

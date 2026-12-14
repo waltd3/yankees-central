@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Check, ShieldCheck } from "lucide-react";
 import type { GameDetail, Seat, SeatPhoto } from "@shared/schema";
 import { formatDate, formatTime } from "@shared/dates";
 import { teamName } from "@shared/teams";
 import { money, useApi, useSite } from "@/lib/api";
 import { YouTube } from "@/components/YouTube";
-import { Card, ErrorNote, Html, Loading, SectionTitle, Select, StatusBadge } from "@/components/ui";
+import { Card, ErrorNote, Html, Loading, SectionTitle, Select, StatusBadge, useDocTitle } from "@/components/ui";
 import { PhotoGallery } from "@/components/PhotoGallery";
 
 type Data = { games: GameDetail[]; seats: Seat[]; photos: SeatPhoto[]; past: boolean };
@@ -15,6 +15,8 @@ export default function Game() {
   const { date = "" } = useParams();
   const { data, isLoading, error } = useApi<Data>(`/games/${date}`);
   const site = useSite().data;
+  const first = data?.games[0];
+  useDocTitle(first ? `Yankees vs. ${teamName(first.opponent)}, ${formatDate(first.date, "MMM D")}` : "Tickets");
 
   if (isLoading) return <Loading />;
   if (error || !data)
@@ -49,7 +51,7 @@ export default function Game() {
                 {g.notes && <p className="border-l-3 border-steel bg-accent px-4 py-3 text-navy">{g.notes}</p>}
                 {photos.length > 0 && (
                   <div>
-                    <SectionTitle>The view from our seats</SectionTitle>
+                    <SectionTitle action={<Link to="/seats" className="font-semibold">Map and clubs</Link>}>The view from our seats</SectionTitle>
                     <PhotoGallery photos={photos} />
                   </div>
                 )}
@@ -57,7 +59,7 @@ export default function Game() {
               </div>
 
               <div className="order-first space-y-6 lg:order-none">
-                <BuyBox game={g} past={data.past} contactEmail={site?.contact_email} />
+                <BuyBox game={g} past={data.past} contactEmail={site?.contact_email} included={site?.included_line} />
                 <Card>
                   <h2 className="mb-2 text-2xl">Details</h2>
                   <dl className="divide-y text-base">
@@ -69,6 +71,7 @@ export default function Game() {
                       ["Row", g.row],
                       ["Seats", g.seat_numbers],
                       ["Price", `${money(g.price_per_ticket)} per ticket`],
+                      ...(site?.included_line ? [["Included", site.included_line]] : []),
                     ].map(([k, v]) => (
                       <div key={k} className="flex justify-between gap-4 py-2">
                         <dt className="text-muted-foreground">{k}</dt>
@@ -100,7 +103,7 @@ function BackLink() {
   );
 }
 
-function BuyBox({ game, past, contactEmail }: { game: GameDetail; past: boolean; contactEmail?: string }) {
+function BuyBox({ game, past, contactEmail, included }: { game: GameDetail; past: boolean; contactEmail?: string; included?: string }) {
   const [qty, setQty] = useState(() => game.options.at(-1)?.qty ?? 0);
   const option = game.options.find((o) => o.qty === qty) ?? game.options[0];
 
@@ -148,6 +151,15 @@ function BuyBox({ game, past, contactEmail }: { game: GameDetail; past: boolean;
               </span>
               <span className="font-display text-4xl font-bold text-navy">{money(option.total)}</span>
             </div>
+            {included && (
+              <p className="mt-3 flex items-start gap-2 text-navy">
+                <Check className="mt-1 size-4 shrink-0 text-ok" aria-hidden />
+                <span>
+                  <strong>{included}.</strong>{" "}
+                  <Link to="/seats#clubs" className="text-sm">About the clubs</Link>
+                </span>
+              </p>
+            )}
             {option.url ? (
               <a
                 href={option.url}

@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import type { AppEnv } from "../env";
 import { all, first, getSettings, excerpt } from "../db";
-import { contactSchema, type Faq, type GameWithSeat, type Link, type Post, type PostSummary, type Quote, type QuotePerson, type SeatPhoto, type Video, type VideoCategory, type Seat, type SiteInfo } from "../../shared/schema";
+import { contactSchema, subscribeSchema, type Faq, type GameWithSeat, type Link, type Post, type PostSummary, type Quote, type QuotePerson, type SeatPhoto, type Video, type VideoCategory, type Seat, type SiteInfo } from "../../shared/schema";
 import { isValidYmd, todayInNewYork } from "../../shared/dates";
 import { payPalLink } from "../../shared/paypal";
 
@@ -23,13 +23,23 @@ publicRoutes.get("/site", async (c) => {
 
 publicRoutes.get("/home", async (c) => {
   const today = todayInNewYork();
-  const [games, featured, posts] = await Promise.all([
+  const [games, featured, posts, seat] = await Promise.all([
     all<GameWithSeat>(c.env.DB, `${GAME_SELECT} WHERE g.date >= ? AND g.status = 'available' ORDER BY g.date, g.time LIMIT 6`, today),
     all<Video>(c.env.DB, "SELECT * FROM videos WHERE featured = 1 ORDER BY sort, id DESC LIMIT 1"),
     all<Post>(c.env.DB, "SELECT * FROM posts WHERE status = 'published' ORDER BY published_at DESC, id DESC LIMIT 1"),
+    first<Seat>(c.env.DB, "SELECT * FROM seats ORDER BY sort, id LIMIT 1"),
   ]);
   const latest = posts[0] ? { ...posts[0], body: undefined, excerpt: excerpt(posts[0].body) } : null;
-  return c.json({ games, featuredVideo: featured[0] ?? null, latestPost: latest });
+  return c.json({ games, featuredVideo: featured[0] ?? null, latestPost: latest, seat });
+});
+
+/** The seats and every photo of them, for the Our seats page. */
+publicRoutes.get("/seats", async (c) => {
+  const [seats, photos] = await Promise.all([
+    all<Seat>(c.env.DB, "SELECT * FROM seats ORDER BY sort, id"),
+    all<SeatPhoto>(c.env.DB, "SELECT * FROM seat_photos ORDER BY seat_id, sort, id"),
+  ]);
+  return c.json({ seats, photos });
 });
 
 /** Upcoming games (everything not hidden, from today on). */
@@ -113,6 +123,20 @@ async function sha256(s: string): Promise<string> {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
+
+/** "Email me when games are listed." Signing up twice is fine and changes nothing. */
+publicRoutes.post("/subscribe", async (c) => {
+  const parsed = subscribeSchema.safeParse(await c.req.json().catch(() => ({})));
+  if (!parsed.success) return c.json({ error: parsed.error.issues[0]?.message ?? "Please check your email" }, 400);
+  if (parsed.data.website) return c.json({ ok: true });
+  const ipHash = await sha256(`yc:${c.req.header("CF-Connecting-IP") ?? "local"}`);
+  const recent = await first<{ n: number }>(c.env.DB, "SELECT COUNT(*) AS n FROM subscribers WHERE ip_hash = ? AND created_at > datetime('now', '-1 hour')", ipHash);
+  if ((recent?.n ?? 0) >= 5) return c.json({ error: "Thanks! Please try again in a little while." }, 429);
+  await c.env.DB.prepare("INSERT INTO subscribers (email, ip_hash) VALUES (?, ?) ON CONFLICT(email) DO NOTHING")
+    .bind(parsed.data.email.trim().toLowerCase(), ipHash)
+    .run();
+  return c.json({ ok: true });
+});
 
 publicRoutes.post("/contact", async (c) => {
   const parsed = contactSchema.safeParse(await c.req.json().catch(() => ({})));

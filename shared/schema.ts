@@ -152,6 +152,13 @@ export const RESOURCES = {
     readOnly: true,
     schema: z.object({ read: z.boolean() }),
   },
+  subscribers: {
+    table: "subscribers",
+    label: "Email list",
+    order: "created_at DESC",
+    readOnly: true,
+    schema: z.object({}),
+  },
   cl_templates: {
     table: "cl_templates",
     label: "Craigslist templates",
@@ -179,7 +186,9 @@ export const SETTINGS = [
   { key: "paypal_me", label: "paypal.me name (only if no PayPal email above)", type: "text", public: false },
   { key: "home_video_id", label: "Home page video (YouTube link)", type: "youtube", public: true },
   { key: "seat_view_video_id", label: "\"See the view\" video on ticket pages (YouTube link)", type: "youtube", public: true },
-  { key: "tagline", label: "Tagline", type: "text", public: true },
+  { key: "included_line", label: "What comes with every ticket (one short line)", type: "text", public: true, help: "Shown on every game, the buy box and the home page, e.g. Audi Yankees Club & Pepsi Lounge access included." },
+  { key: "clubs_html", label: "About the clubs (Our seats page)", type: "html", public: true },
+  { key: "tagline", label: "Tagline (footer)", type: "text", public: true },
   { key: "about_html", label: "About us", type: "html", public: true },
   { key: "why_buy_html", label: "Why buy from us", type: "html", public: true },
   { key: "terms_html", label: "Ticket terms", type: "html", public: true },
@@ -199,6 +208,11 @@ export const contactSchema = z.object({
   email: z.email("Please enter a valid email").max(200),
   phone: text(30).default(""),
   message: text(5000).min(1, "Please enter a message"),
+  website: z.string().max(200).default(""), // honeypot, must stay empty
+});
+
+export const subscribeSchema = z.object({
+  email: z.email("Please enter a valid email").max(200),
   website: z.string().max(200).default(""), // honeypot, must stay empty
 });
 
@@ -222,4 +236,5 @@ export type Faq = { id: number; question: string; answer: string; sort: number }
 export type Post = { id: number; title: string; slug: string; body: string; published_at: string; status: "published" | "draft" };
 export type PostSummary = Omit<Post, "body"> & { excerpt: string };
 export type Message = { id: number; name: string; email: string; phone: string; message: string; created_at: string; read: boolean };
+export type Subscriber = { id: number; email: string; created_at: string };
 export type ClTemplateRow = { id: number; name: string; scope: "all" | "game"; title: string; location: string; body: string; game_line: string; sort: number };

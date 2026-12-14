@@ -5,9 +5,15 @@
 @import "@fontsource/barlow-condensed/600.css";
 @import "@fontsource/barlow-condensed/700.css";
 @import "@fontsource-variable/source-sans-3";
+@import "@fontsource-variable/source-serif-4";
 
-/* Look: a ballpark program. Cream paper, midnight navy ink, condensed
-   headlines, thin rules, small corners. No gradients or glass. */
+/* Look: a ballpark program. Cream paper, midnight navy ink, serif headlines,
+   pinstripes and the Stadium's frieze, thin rules, small corners. Condensed
+   type only for scoreboard things: dates, prices, the nav. No gradients or glass. */
+
+/* The site is light only. Without this, the shadcn components' dark: styles
+   follow the visitor's system setting and tint form fields on dark-mode phones. */
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   /* Brand colors (used directly as bg-navy, text-steel, ...). */
@@ -26,11 +32,12 @@
   --color-stitch: #c8102e;
 
   --font-display: "Barlow Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
+  --font-serif: "Source Serif 4 Variable", Georgia, "Times New Roman", serif;
 }
 
 @theme inline {
   --font-sans: "Source Sans 3 Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-display);
+  --font-heading: var(--font-serif);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -100,26 +107,47 @@
   }
   html {
     @apply font-sans;
+    color-scheme: light;
   }
   body {
     @apply bg-background text-foreground antialiased;
     font-size: 1.0625rem;
   }
   h1, h2, h3, h4 {
-    font-family: var(--font-display);
+    font-family: var(--font-serif);
     color: var(--color-navy);
-    font-weight: 600;
-    line-height: 1.1;
-    letter-spacing: 0.005em;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
   }
   a { color: var(--color-steel); text-underline-offset: 3px; }
   a:hover { color: var(--color-navy); }
   button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
 }
 
+/* Navy with white pinstripes (footer, buy box header). */
 @utility pinstripe {
   background-color: var(--color-navy);
-  background-image: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.055) 0 1px, transparent 1px 18px);
+  background-image: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.1) 0 1px, transparent 1px 14px);
+}
+
+/* The home uniform: white with navy pinstripes. Only behind photos, never text. */
+@utility pinstripe-light {
+  background-color: #fff;
+  background-image: repeating-linear-gradient(90deg, rgb(12 35 64 / 0.22) 0 1.5px, transparent 1.5px 16px);
+}
+
+/* The frieze that runs along the Stadium's roof: a row of arches hanging from
+   a band. Flipped (.frieze-up) to stand on the footer. */
+@utility frieze {
+  height: 18px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='18' viewBox='0 0 16 18'%3E%3Cpath fill='%230c2340' d='M0 0H16V18H15V9A7 6 0 0 0 1 9V18H0Z'/%3E%3Cpath fill='%230c2340' d='M7.6 3.4h.8V18h-.8z' opacity='.45'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 16px 18px;
+}
+@utility frieze-up {
+  transform: scaleY(-1);
 }
 
 /* Small uppercase label above a heading ("FRIDAY, APRIL 2 · 1:05 PM"). */
@@ -144,6 +172,7 @@
 .prose-yc > * + * { margin-top: 0.9em; }
 .prose-yc h2 { font-size: 1.6rem; margin-top: 1.4em; }
 .prose-yc h3 { font-size: 1.3rem; margin-top: 1.2em; }
+.prose-yc > :first-child { margin-top: 0; }
 .prose-yc a { text-decoration: underline; }
 .prose-yc ul { list-style: none; padding-left: 0; }
 .prose-yc ul li { padding-left: 1.6em; position: relative; margin-top: 0.4em; }

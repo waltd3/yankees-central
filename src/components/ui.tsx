@@ -1,6 +1,6 @@
 // The site's own building blocks, on top of the shadcn/ui primitives in ./ui/.
 // Pages import from here so the look can change in one place.
-import { forwardRef, type ButtonHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
+import { forwardRef, useEffect, type ButtonHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
 import { Link } from "react-router";
 import { AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -8,7 +8,6 @@ import { Button as UiButton } from "./ui/button";
 import { Card as UiCard } from "./ui/card";
 import { Badge } from "./ui/badge";
 import { Alert, AlertDescription } from "./ui/alert";
-import { Skeleton } from "./ui/skeleton";
 
 export { Input } from "./ui/input";
 export { Textarea } from "./ui/textarea";
@@ -69,16 +68,24 @@ export function Label({ children, help, htmlFor }: { children: ReactNode; help?:
 }
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <UiCard className={cn("gap-0 rounded-lg border p-5 text-base shadow-none ring-0", className)}>{children}</UiCard>;
+  return <UiCard className={cn("gap-0 rounded-sm border p-5 text-base shadow-none ring-0", className)}>{children}</UiCard>;
 }
 
-/** Page heading with an optional line under it and a thin rule. */
+/** Sets the browser tab title ("Tickets · Yankees Central"). */
+export function useDocTitle(title?: string | null) {
+  useEffect(() => {
+    document.title = title ? `${title} · Yankees Central` : "Yankees Central · Our own Yankees season tickets";
+  }, [title]);
+}
+
+/** Page heading with an optional line under it and a double rule, like a program. */
 export function PageTitle({ children, sub, eyebrow }: { children: ReactNode; sub?: ReactNode; eyebrow?: ReactNode }) {
+  useDocTitle(typeof children === "string" ? children : undefined);
   return (
-    <div className="mb-8 border-b-2 border-navy pb-4">
-      {eyebrow && <p className="eyebrow mb-1">{eyebrow}</p>}
-      <h1 className="text-4xl sm:text-5xl">{children}</h1>
-      {sub && <p className="mt-2 max-w-2xl text-lg text-muted-foreground">{sub}</p>}
+    <div className="mb-10 border-b-4 border-double border-navy pb-5">
+      {eyebrow && <p className="eyebrow mb-2">{eyebrow}</p>}
+      <h1 className="text-4xl sm:text-[3.25rem]">{children}</h1>
+      {sub && <p className="mt-3 max-w-2xl text-lg text-muted-foreground">{sub}</p>}
     </div>
   );
 }
@@ -95,11 +102,9 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
 
 export function Loading() {
   return (
-    <div className="space-y-3 py-6" role="status" aria-label="Loading">
-      <Skeleton className="h-8 w-2/5 bg-mist" />
-      <Skeleton className="h-4 w-full bg-mist" />
-      <Skeleton className="h-4 w-4/5 bg-mist" />
-    </div>
+    <p className="py-6 text-muted-foreground italic" role="status">
+      Loading…
+    </p>
   );
 }
 

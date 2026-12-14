@@ -37,7 +37,7 @@ export default function Quotes() {
               <ul className="grid gap-x-10 md:grid-cols-2">
                 {g.quotes.map((q) => (
                   <li key={q.id} className="border-b border-dashed py-4 break-inside-avoid">
-                    <blockquote className="font-display text-2xl leading-snug font-medium text-navy">“{q.text}”</blockquote>
+                    <QuoteText text={q.text} />
                     {q.note && <p className="mt-1 text-sm text-muted-foreground">{q.note}</p>}
                   </li>
                 ))}
@@ -47,5 +47,23 @@ export default function Quotes() {
         </Tabs>
       )}
     </>
+  );
+}
+
+/**
+ * Sterling's calls are typed as "Jorge Posada - Georgie Juiced One" (several
+ * calls split by " / "). Show the player, then each call in quotes. Anything
+ * else is a plain quote.
+ */
+const CALL = /^((?:[A-Z][\w.']*\s?){1,3}) - (.+)$/;
+
+function QuoteText({ text }: { text: string }) {
+  const m = CALL.exec(text);
+  if (!m) return <blockquote className="font-serif text-2xl leading-snug text-navy">“{text}”</blockquote>;
+  const calls = m[2].split(" / ").map((c) => `“${c.trim()}”`).join(" / ");
+  return (
+    <blockquote className="font-serif text-2xl leading-snug text-navy">
+      {m[1].trim()} - {calls}
+    </blockquote>
   );
 }

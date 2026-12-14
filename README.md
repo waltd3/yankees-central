@@ -12,7 +12,7 @@ database and R2 for uploaded photos. Every push to `main` releases it.
 | `src/` | The React site (`pages/`) and the admin (`admin/`). Look and colors are in `styles.css`; shared pieces in `components/ui.tsx`, built on [shadcn/ui](https://ui.shadcn.com) components in `components/ui/` (add more with `npx shadcn@latest add <name>`) |
 | `worker/` | The API (`routes/public.ts`, `routes/admin.ts`), Access sign-in check, photo serving |
 | `shared/` | Code used by both: database row types, PayPal links, Craigslist ads, dates, teams |
-| `migrations/` | Database schema (`0001`) and the content imported from the old site (`0002`) |
+| `migrations/` | Database schema (`0001`), the content imported from the old site (`0002`), and later updates (`0003`+) |
 | `public/images/` | Logo and the 2026 seat photos (resized for the web; originals stay in the ignored `Photos-2026/`) |
 | `scripts/` | `deploy.mjs` (migrate + deploy) and the one-time old-site import |
 | `cloudflare.config.ts` | Worker, database, storage and Access settings |
@@ -136,12 +136,16 @@ Cloudflare emails you.
 - **Seats & photos**: your section, row and seats, and the photos buyers see.
 - **Messages**: notes sent from the contact form on the About page. Click the
   email address to reply.
+- **Email list**: people who asked to hear when the games are up (the box on
+  the home and Tickets pages shows whenever no games are listed). Press
+  **Copy all** and paste into the BCC line of one email.
 - **Blog**, **Videos** (paste a YouTube link; tick "Vertical video" for a
-  YouTube Short), **Quotes**, **Links**,
-  **Stadium FAQ**: Add, Edit, Delete, and ↑ ↓ to reorder.
+  YouTube Short), **Quotes**, **Links** (shown as "In the press" on About),
+  **Stadium guide**: Add, Edit, Delete, and ↑ ↓ to reorder.
 - **Settings & text**: PayPal email, contact details, the home page and
-  "see the view" videos, and the About, Why buy from us, Terms and thank-you
-  text.
+  "see the view" videos, what comes with every ticket (the club line shown on
+  every game, and the clubs text on the Our seats page), and the About, Why buy
+  from us, Terms and thank-you text.
 
 ## Notes
 
