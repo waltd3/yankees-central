@@ -16,7 +16,7 @@ function gameFields(seats: Seat[]): Field[] {
   return [
     { name: "date", label: "Date", type: "date", required: true },
     { name: "time", label: "Start time", type: "time", help: "Leave empty if not announced yet." },
-    { name: "opponent", label: "Opponent", type: "select", required: true, options: Object.entries(TEAMS).map(([v, l]) => ({ value: v, label: l })) },
+    { name: "opponent", label: "Opponent", type: "select", required: true, searchable: true, options: Object.entries(TEAMS).map(([v, l]) => ({ value: v, label: l })) },
     { name: "seat_id", label: "Seats", type: "select", required: true, options: seats.map((s) => ({ value: String(s.id), label: `Section ${s.section}, Row ${s.row}, Seats ${s.seat_numbers}` })) },
     { name: "price_per_ticket", label: "Price per ticket ($)", type: "int", required: true },
     { name: "quantities", label: "How many can someone buy?", type: "text", help: "Like 2 (pairs only) or 1,2 (one or two)." },

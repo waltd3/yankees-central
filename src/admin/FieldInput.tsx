@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import type { Field } from "@shared/schema";
 import { youtubeId } from "@shared/youtube";
 import { Input, Label, Select, Textarea } from "@/components/ui";
@@ -38,6 +38,8 @@ export function FieldInput({ field, value, onChange }: { field: Field; value: un
     case "select":
       return field.ref ? (
         <RefSelect field={field} id={id} label={label} value={value} onChange={onChange} />
+      ) : field.searchable ? (
+        <SearchSelect id={id} label={label} value={str} options={field.options ?? []} onChange={onChange} />
       ) : (
         <div>
           {label}
@@ -118,6 +120,104 @@ function ImageInput({ id, label, value, onChange }: { id: string; label: React.R
       />
       {busy && <p className="mt-1 text-sm text-muted-foreground">Uploading…</p>}
       {error && <p className="mt-1 text-sm text-sold">{error}</p>}
+    </div>
+  );
+}
+
+type Option = { value: string; label: string };
+
+/** Type-to-search picker: typing "sox", "new york" or "NYM" narrows the list. */
+function SearchSelect({ id, label, value, options, onChange }: { id: string; label: React.ReactNode; value: string; options: Option[]; onChange: (v: unknown) => void }) {
+  const listId = useId();
+  const sorted = useMemo(() => [...options].sort((a, b) => a.label.localeCompare(b.label)), [options]);
+  const selected = options.find((o) => o.value === value);
+  const [text, setText] = useState(selected?.label ?? "");
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const listRef = useRef<HTMLUListElement>(null);
+
+  const query = text.trim().toLowerCase();
+  const typing = open && text !== (selected?.label ?? "");
+  const matches = typing && query
+    ? sorted.filter((o) => o.label.toLowerCase().includes(query) || o.value.toLowerCase() === query)
+    : sorted;
+
+  function choose(o: Option) {
+    onChange(o.value);
+    setText(o.label);
+    setOpen(false);
+  }
+  function close() {
+    setText(selected?.label ?? "");
+    setOpen(false);
+  }
+  function move(to: number) {
+    const i = Math.max(0, Math.min(matches.length - 1, to));
+    setActive(i);
+    listRef.current?.children[i]?.scrollIntoView({ block: "nearest" });
+  }
+
+  return (
+    <div className="relative">
+      {label}
+      <input
+        id={id}
+        role="combobox"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        aria-activedescendant={open && matches[active] ? `${listId}-${active}` : undefined}
+        autoComplete="off"
+        value={text}
+        placeholder="Type to search…"
+        className="yc-select h-10 w-full rounded-lg border border-input bg-white py-1.5 pr-9 pl-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+        onFocus={(e) => {
+          e.target.select();
+          setActive(Math.max(0, sorted.findIndex((o) => o.value === value)));
+          setOpen(true);
+        }}
+        onClick={(e) => {
+          // Still focused after a pick: select the name again so typing replaces it.
+          if (!open) e.currentTarget.select();
+          setOpen(true);
+        }}
+        onBlur={close}
+        onChange={(e) => {
+          setText(e.target.value);
+          setActive(0);
+          setOpen(true);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown") { e.preventDefault(); if (!open) setOpen(true); else move(active + 1); }
+          else if (e.key === "ArrowUp") { e.preventDefault(); move(active - 1); }
+          else if (e.key === "Enter" && open) { e.preventDefault(); if (matches[active]) choose(matches[active]); }
+          else if (e.key === "Escape" && open) { e.preventDefault(); close(); }
+        }}
+      />
+      {open && (
+        <ul
+          id={listId}
+          ref={listRef}
+          role="listbox"
+          className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-lg border bg-white py-1 shadow-lg"
+        >
+          {matches.length === 0 && <li className="px-3 py-2 text-muted-foreground">Nothing matches "{text}"</li>}
+          {matches.map((o, i) => (
+            <li
+              key={o.value}
+              id={`${listId}-${i}`}
+              role="option"
+              aria-selected={o.value === value}
+              className={`flex cursor-pointer justify-between px-3 py-2 ${i === active ? "bg-accent text-navy" : ""} ${o.value === value ? "font-semibold" : ""}`}
+              onMouseDown={(e) => { e.preventDefault(); choose(o); }}
+              onMouseMove={() => setActive(i)}
+            >
+              {o.label}
+              <span className="text-sm text-muted-foreground">{o.value}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

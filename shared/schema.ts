@@ -18,6 +18,8 @@ export type Field = {
   required?: boolean;
   help?: string;
   options?: { value: string; label: string }[];
+  /** select with a type-to-search box instead of a plain dropdown */
+  searchable?: boolean;
   /** select whose options come from another resource */
   ref?: { resource: string; labelField: string };
   hideInList?: boolean;
